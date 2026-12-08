@@ -227,14 +227,20 @@
   const pathCanvas = $('.path__canvas');
   const field = pathCanvas ? new Field(pathCanvas) : null;
 
-  /* contact: a 3D head made of particles that slowly turns. Scroll assembles
-     it, the cursor scatters it (and lights particles gold), a click sends out a
-     shockwave. The head is a signed-distance model sampled once into points. */
-  class HeadField {
+  /* contact: "evolution". One particle divides again and again (1, 2, 4 ... 512)
+     and grows into a large connected network that slowly turns: an idea becoming
+     a finished project. Plays when the section comes into view; a click replays it.
+     How it works: the final network's points are split k-d-tree style, so every
+     generation is the centroids of 2^g clusters. Moving from generation g to g+1
+     looks like each cluster dividing in two. */
+  class EvoField {
     constructor(canvas, section, box) {
       this.c = canvas; this.ctx = canvas.getContext('2d'); this.sec = section; this.box = box;
-      this.running = false; this.form = 0; this.mouse = { x: -9999, y: -9999 }; this.tilt = 0;
-      this.model = this.sampleHead(vw < 760 ? 44 : 64);
+      this.label = $('.evo__label', box);
+      this.running = false; this.mouse = { x: -9999, y: -9999 };
+      this.start0 = null; this.stageName = '';
+      this.G = vw < 760 ? 8 : 9;                       // 256 or 512 parts
+      this.build();
       this.layout();
       let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(() => this.layout(), 150); }, { passive: true });
       section.addEventListener('pointermove', (e) => {
@@ -246,172 +252,160 @@
       section.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = -9999; });
       section.addEventListener('pointerdown', (e) => {
         if (reduced || e.target.closest('a')) return;
-        const r = section.getBoundingClientRect();
-        this.blast((e.clientX - r.left) * this.dpr, (e.clientY - r.top) * this.dpr);
+        this.start0 = performance.now() / 1000;      // replay from a single particle
       });
     }
-
-    // signed distance to a stylised head: y up, face toward +z, about 2.6 units tall
-    sdf(x, y, z) {
-      const ell = (cx, cy, cz, rx, ry, rz) => {
-        const dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
-        return (Math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * Math.min(rx, ry, rz);
-      };
-      const U = (a, b, k) => { const h = clamp(0.5 + 0.5 * (b - a) / k); return lerp(b, a, h) - k * h * (1 - h); };
-      const S = (a, b, k) => { const h = clamp(0.5 - 0.5 * (a + b) / k); return lerp(a, -b, h) + k * h * (1 - h); };
-      const ax = Math.abs(x);
-      let d = ell(0, 0.36, -0.14, 0.68, 0.8, 0.9);                          // cranium
-      d = U(d, ell(0, -0.22, 0.1, 0.6, 0.66, 0.6), 0.22);                    // face and jaw
-      d = U(d, ell(0, -0.76, 0.3, 0.24, 0.16, 0.22), 0.14);                  // chin
-      d = U(d, (() => { const dx = (ax - 0.36) / 0.22, dy = (y + 0.05) / 0.17, dz = (z - 0.38) / 0.2; return (Math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * 0.17; })(), 0.12); // cheekbones
-      d = U(d, ell(0, 0.25, 0.56, 0.5, 0.1, 0.16), 0.08);                    // brow
-      d = U(d, ell(0, -0.06, 0.7, 0.085, 0.26, 0.16), 0.06);                 // nose bridge
-      d = U(d, ell(0, -0.27, 0.82, 0.12, 0.09, 0.1), 0.05);                  // nose tip
-      d = U(d, ell(0, -0.46, 0.64, 0.2, 0.05, 0.08), 0.04);                  // upper lip
-      d = U(d, ell(0, -0.56, 0.62, 0.17, 0.05, 0.08), 0.04);                 // lower lip
-      d = U(d, (() => { const dx = (ax - 0.73) / 0.08, dy = (y - 0.02) / 0.22, dz = (z + 0.05) / 0.14; return (Math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * 0.08; })(), 0.06); // ears
-      d = U(d, Math.max((Math.hypot(x / 0.34, (z + 0.12) / 0.32) - 1) * 0.32, Math.abs(y + 1.0) - 0.5), 0.18); // neck (straight)
-      const eye = (() => { const dx = ax - 0.25, dy = y - 0.1, dz = z - 0.66; return Math.sqrt(dx * dx + dy * dy + dz * dz) - 0.14; })();
-      d = S(d, eye, 0.04);
-      d = U(d, (() => { const dx = ax - 0.25, dy = y - 0.09, dz = z - 0.55; return Math.sqrt(dx * dx + dy * dy + dz * dz) - 0.09; })(), 0.02); // eyeballs                                                  // eye sockets
-      d = Math.max(d, -(y + 1.42));                                         // flat cut under the neck
-      return d;
-    }
-    // the head as stacked horizontal rings of dots, like a 3D scan
-    sampleHead(rings) {
-      const pts = [], nrm = [], e = 0.004, step = 0.032;
-      const surf = (y, zc, th) => {                     // bisection along a ray in the xz plane
-        const dx = Math.sin(th), dz = Math.cos(th);
-        if (this.sdf(0, y, zc) > 0) return -1;
-        let lo = 0, hi = 1.4;
-        if (this.sdf(dx * hi, y, zc + dz * hi) < 0) return -1;
-        for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (this.sdf(dx * m, y, zc + dz * m) < 0) lo = m; else hi = m; }
-        return lo;
-      };
-      for (let i = 0; i < rings; i++) {
-        const y = 1.14 - (i / (rings - 1)) * 2.54;
-        const zc = y < -0.75 ? -0.16 : 0;
-        // walk the ring in small angle steps, dropping a dot every `step` of arc length
-        let acc = step, prev = null;
-        for (let a = 0; a < 6.2832; a += 0.01) {
-          const r = surf(y, zc, a); if (r < 0) continue;
-          const x = Math.sin(a) * r, z = zc + Math.cos(a) * r;
-          if (prev) acc += Math.hypot(x - prev[0], z - prev[1]);
-          prev = [x, z];
-          if (acc < step) continue;
-          acc = 0;
-          const nx = this.sdf(x + e, y, z) - this.sdf(x - e, y, z);
-          const ny = this.sdf(x, y + e, z) - this.sdf(x, y - e, z);
-          const nz = this.sdf(x, y, z + e) - this.sdf(x, y, z - e);
-          const nl = Math.hypot(nx, ny, nz) || 1;
-          pts.push(x, y, z); nrm.push(nx / nl, ny / nl, nz / nl);
-        }
+    build() {
+      const N = this.n = 1 << this.G;
+      // final shape: a slightly irregular sphere of points (fibonacci spiral)
+      const P = new Float32Array(N * 3);
+      for (let k = 0; k < N; k++) {
+        const y = 1 - (k + 0.5) / N * 2, rr = Math.sqrt(1 - y * y), th = k * 2.39996;
+        const j = 0.9 + Math.random() * 0.16;
+        P[k * 3] = Math.cos(th) * rr * j; P[k * 3 + 1] = y * j; P[k * 3 + 2] = Math.sin(th) * rr * j;
       }
-      this.normals = new Float32Array(nrm);
-      return new Float32Array(pts);
+      // k-d split: cent[g] holds, for every final point, the centroid of its cluster at generation g
+      this.cent = Array.from({ length: this.G + 1 }, () => new Float32Array(N * 3));
+      const split = (idx, g) => {
+        let cx = 0, cy = 0, cz = 0;
+        for (const i of idx) { cx += P[i * 3]; cy += P[i * 3 + 1]; cz += P[i * 3 + 2]; }
+        cx /= idx.length; cy /= idx.length; cz /= idx.length;
+        for (const i of idx) { const c = this.cent[g]; c[i * 3] = cx; c[i * 3 + 1] = cy; c[i * 3 + 2] = cz; }
+        if (idx.length === 1) return;
+        const spread = [0, 1, 2].map((a) => { let lo = 9, hi = -9; for (const i of idx) { lo = Math.min(lo, P[i * 3 + a]); hi = Math.max(hi, P[i * 3 + a]); } return hi - lo; });
+        const ax = spread.indexOf(Math.max(...spread));
+        idx.sort((a, b) => P[a * 3 + ax] - P[b * 3 + ax]);
+        split(idx.slice(0, idx.length / 2), g + 1); split(idx.slice(idx.length / 2), g + 1);
+      };
+      split([...Array(N).keys()], 0);
+      // links: each point to its three nearest neighbours in the final shape
+      const edges = new Set();
+      for (let a = 0; a < N; a++) {
+        const near = [];
+        for (let b = 0; b < N; b++) {
+          if (a === b) continue;
+          const dx = P[a * 3] - P[b * 3], dy = P[a * 3 + 1] - P[b * 3 + 1], dz = P[a * 3 + 2] - P[b * 3 + 2];
+          near.push([dx * dx + dy * dy + dz * dz, b]);
+        }
+        near.sort((u, v) => u[0] - v[0]);
+        for (let m = 0; m < 3; m++) { const b = near[m][1]; edges.add(a < b ? a * N + b : b * N + a); }
+      }
+      this.edges = Uint32Array.from(edges);
+      this.px = new Float32Array(N); this.py = new Float32Array(N);
+      this.vx = new Float32Array(N); this.vy = new Float32Array(N);
+      this.depth = new Float32Array(N);
+      this.gold = new Uint8Array(N);
+      for (let k = 0; k < N; k++) this.gold[k] = Math.random() < 0.08 ? 1 : 0;
+      this.extra = 70;
+      this.ax = new Float32Array(this.extra); this.ay = new Float32Array(this.extra); this.as = new Float32Array(this.extra);
     }
     layout() {
       const dpr = this.dpr = Math.min(devicePixelRatio || 1, 2);
       const W = this.c.clientWidth, H = this.c.clientHeight;
       this.c.width = W * dpr; this.c.height = H * dpr;
       const sr = this.sec.getBoundingClientRect(), br = this.box.getBoundingClientRect();
-      const bx = br.left - sr.left, by = br.top - sr.top, bw = br.width, bh = br.height;
-      this.S = Math.min(bh / 2.75, bw / 2.4) * dpr;
-      this.cx = (bx + bw / 2) * dpr;
-      this.cy = (by + bh / 2) * dpr - 0.12 * this.S;
-      const n = this.model.length / 3, extra = 70;
-      if (this.N !== n + extra) {
-        this.N = n + extra; this.nHead = n;
-        this.sx = new Float32Array(this.N); this.sy = new Float32Array(this.N);
-        this.px = new Float32Array(this.N); this.py = new Float32Array(this.N);
-        this.vx = new Float32Array(this.N); this.vy = new Float32Array(this.N);
-        this.delay = new Float32Array(this.N); this.seed = new Float32Array(this.N); this.gold = new Uint8Array(this.N);
-        this.ax = new Float32Array(extra); this.ay = new Float32Array(extra);
-        for (let k = 0; k < this.N; k++) {
-          this.sx[k] = Math.random() * W * dpr; this.sy[k] = Math.random() * H * 0.85 * dpr;
-          this.px[k] = this.sx[k]; this.py[k] = this.sy[k];
-          this.seed[k] = Math.random() * 6.283; this.gold[k] = Math.random() < 0.07 ? 1 : 0;
-          // assemble from the top of the head down
-          this.delay[k] = k < n ? (1.2 - this.model[k * 3 + 1]) / 2.65 * 0.4 + Math.random() * 0.08 : 0;
-        }
-        for (let j = 0; j < extra; j++) { this.ax[j] = Math.random() * W * dpr; this.ay[j] = Math.random() * H * dpr; }
-      }
+      this.S = Math.min(br.height * 0.46, br.width * 0.42) * dpr;
+      this.cx = (br.left - sr.left + br.width / 2) * dpr;
+      this.cy = (br.top - sr.top + br.height / 2) * dpr;
+      for (let k = 0; k < this.n; k++) { this.px[k] = this.cx; this.py[k] = this.cy; }
+      for (let j = 0; j < this.extra; j++) { this.ax[j] = Math.random() * W * dpr; this.ay[j] = Math.random() * H * dpr; this.as[j] = Math.random() * 6.28; }
     }
-    blast(x, y) {
-      for (let k = 0; k < this.N; k++) {
-        const dx = this.px[k] - x, dy = this.py[k] - y, d = Math.sqrt(dx * dx + dy * dy) + 1;
-        const f = Math.max(0, 1 - d / (420 * this.dpr)) * 38 * this.dpr;
-        this.vx[k] += (dx / d) * f; this.vy[k] += (dy / d) * f;
-      }
+    // evolution progress 0..G from seconds since start: a pause on the single particle, then one division every ~0.8 s
+    progress(sec) {
+      if (reduced) return this.G;
+      const hold = 1.4, per = 0.8;
+      if (sec < hold) return 0;
+      const raw = (sec - hold) / per;
+      if (raw >= this.G) return this.G;
+      const g = Math.floor(raw), f = raw - g;
+      return g + smooth(0.1, 0.9, f);
+    }
+    setStage(e) {
+      const name = e < 0.5 ? 'One idea' : e < 3.5 ? 'A first prototype' : e < 6.5 ? 'Features connect' : 'A finished project';
+      if (name === this.stageName || !this.label) return;
+      this.stageName = name;
+      this.label.classList.remove('is-in'); void this.label.offsetWidth;
+      this.label.textContent = name; this.label.classList.add('is-in');
     }
     start() { if (this.running) return; this.running = true; requestAnimationFrame((t) => this.tick(t)); }
     stop() { this.running = false; }
     tick(now) {
       if (!this.running) return;
-      const { ctx, c, dpr, mouse, model, normals, S, cx, cy } = this, t = now / 1000;
-      const L = [-0.45, 0.5, 0.74];                                      // key light: upper left, in front
+      const { ctx, c, dpr, mouse, S, cx, cy, n, G } = this, t = now / 1000;
       const r = this.sec.getBoundingClientRect();
-      const target = reduced ? 1 : clamp((vh - r.top) / (vh * 0.8));
-      this.form += (target - this.form) * 0.08;
+      if (this.start0 === null && r.top < vh * 0.55) this.start0 = t;
+      const e = this.start0 === null ? 0 : this.progress(t - this.start0);
+      this.setStage(e);
+      const g = Math.min(G - 1, Math.floor(e)), f = e - g;
+      const A = this.cent[g], B = this.cent[g + 1];
 
-      // turn slowly; the cursor's height nods the head a little
-      const yaw = reduced ? -0.5 : t * 0.45;
-      const wantTilt = mouse.y > -9000 ? clamp((mouse.y - cy) / (S * 3), -1, 1) * 0.18 : 0;
-      this.tilt += (wantTilt - this.tilt) * 0.05;
-      const cyw = Math.cos(yaw), syw = Math.sin(yaw), ct = Math.cos(this.tilt), st = Math.sin(this.tilt);
-
-      const rad = 110 * dpr, rad2 = rad * rad, glow2 = (rad * 1.5) ** 2;
+      const yaw = t * 0.22, tilt = 0.32;
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+      // the shape grows as it divides, from a seed to full size
+      const grow = 0.22 + 0.78 * Math.pow(e / G, 0.6);
+      const rad = 110 * dpr, rad2 = rad * rad;
       ctx.clearRect(0, 0, c.width, c.height);
-      const buckets = [[], [], [], [], [], []], gold = [], dim = [];
-      for (let k = 0; k < this.N; k++) {
-        const head = k < this.nHead;
-        let tx, ty, depth = 1;
-        if (head) {
-          const mx = model[k * 3], my = model[k * 3 + 1], mz = model[k * 3 + 2];
-          const x1 = mx * cyw + mz * syw, z1 = -mx * syw + mz * cyw;     // yaw
-          const y2 = my * ct - z1 * st, z2 = my * st + z1 * ct;          // tilt
-          const p = 4 / (4 - z2);                                        // perspective
-          const hx = cx + x1 * S * p, hy = cy - y2 * S * p;
-          const nx = normals[k * 3], ny = normals[k * 3 + 1], nz = normals[k * 3 + 2];
-          const nx1 = nx * cyw + nz * syw, nz1 = -nx * syw + nz * cyw;
-          const ny2 = ny * ct - nz1 * st, nz2 = ny * st + nz1 * ct;
-          const lit = Math.max(0, nx1 * L[0] + ny2 * L[1] + nz2 * L[2]);
-          depth = nz2 < 0 ? 0.04 + 0.08 * (z2 + 1) : 0.12 + 0.88 * lit;   // back faces fade out
-          depth *= 0.15 + 0.85 * smooth(-1.42, -0.95, my);               // the neck fades out like a scan
-          const f = clamp((this.form - this.delay[k]) / 0.55), e = 1 - Math.pow(1 - f, 3);
-          const fx = this.sx[k] + Math.sin(t * 0.3 + this.seed[k]) * 30 * dpr, fy = this.sy[k] + Math.cos(t * 0.25 + this.seed[k]) * 30 * dpr;
-          tx = lerp(fx, hx, e); ty = lerp(fy, hy, e);
-        } else {
-          const j = k - this.nHead;
-          this.ay[j] -= 0.25 * dpr; if (this.ay[j] < -10) { this.ay[j] = c.height + 10; this.ax[j] = Math.random() * c.width; }
-          tx = this.ax[j] + Math.sin(t * 0.5 + this.seed[k]) * 12 * dpr; ty = this.ay[j];
-        }
+
+      for (let k = 0; k < n; k++) {
+        const x = lerp(A[k * 3], B[k * 3], f), y = lerp(A[k * 3 + 1], B[k * 3 + 1], f), z = lerp(A[k * 3 + 2], B[k * 3 + 2], f);
+        const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw;
+        const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+        const p = 3.5 / (3.5 - z2 * grow);
+        const tx = cx + x1 * S * grow * p, ty = cy - y2 * S * grow * p;
+        this.depth[k] = (z2 + 1) / 2;
         let px = this.px[k], py = this.py[k], vx = this.vx[k], vy = this.vy[k];
-        vx += (tx - px) * 0.09; vy += (ty - py) * 0.09;
+        vx += (tx - px) * 0.1; vy += (ty - py) * 0.1;
         const dx = px - mouse.x, dy = py - mouse.y, d2 = dx * dx + dy * dy;
         if (d2 < rad2) { const fo = (1 - d2 / rad2) * 3 / Math.sqrt(d2 + 1); vx += dx * fo; vy += dy * fo; }
-        vx *= 0.72; vy *= 0.72; px += vx; py += vy;
+        vx *= 0.7; vy *= 0.7; px += vx; py += vy;
         this.px[k] = px; this.py[k] = py; this.vx[k] = vx; this.vy[k] = vy;
-        if (!head) dim.push(px, py);
-        else if ((this.gold[k] && depth > 0.5) || (d2 < glow2 && depth > 0.15)) gold.push(px, py);
-        else buckets[Math.max(0, Math.min(5, Math.floor(depth * 6)))].push(px, py);
       }
-      const base = 1.7 * dpr;
-      const alphas = [0.1, 0.22, 0.38, 0.56, 0.78, 1];
-      buckets.forEach((b, n) => {
-        ctx.fillStyle = `rgba(247, 248, 246, ${alphas[n]})`;
-        const s = base * (0.8 + n * 0.08);
-        for (let j = 0; j < b.length; j += 2) ctx.fillRect(b[j], b[j + 1], s, s);
-      });
-      ctx.fillStyle = '#D9B24A';
-      for (let j = 0; j < gold.length; j += 2) ctx.fillRect(gold[j], gold[j + 1], base * 1.1, base * 1.1);
-      ctx.fillStyle = 'rgba(247, 248, 246, .45)';
-      for (let j = 0; j < dim.length; j += 2) { ctx.beginPath(); ctx.arc(dim[j], dim[j + 1], 1.3 * dpr, 0, 6.283); ctx.fill(); }
+
+      // links fade in once there are enough parts to connect
+      const linkA = smooth(1, 6, e);
+      if (linkA > 0.01) {
+        ctx.lineWidth = dpr * 0.8;
+        ctx.strokeStyle = `rgba(247, 248, 246, ${(0.26 * linkA).toFixed(3)})`;
+        ctx.beginPath();
+        for (let m = 0; m < this.edges.length; m++) {
+          const a = Math.floor(this.edges[m] / n), b = this.edges[m] % n;
+          if (this.depth[a] + this.depth[b] < 0.7) continue;       // skip links at the very back
+          ctx.moveTo(this.px[a], this.py[a]); ctx.lineTo(this.px[b], this.py[b]);
+        }
+        ctx.stroke();
+      }
+
+      // particles: big and gold while there are few, finer and white as they multiply
+      const few = 1 - smooth(0, 8, e);
+      const size = (1.8 + 6 * few) * dpr;
+      const pulse = e < 0.5 && !reduced ? 1 + 0.35 * Math.sin(t * 3.2) : 1;
+      const glow2 = (rad * 1.5) ** 2;
+      for (let k = 0; k < n; k++) {
+        const dx = this.px[k] - mouse.x, dy = this.py[k] - mouse.y;
+        const isGold = this.gold[k] || few > 0.55 || dx * dx + dy * dy < glow2;
+        const a = 0.25 + 0.75 * this.depth[k];
+        ctx.fillStyle = isGold ? `rgba(217, 178, 74, ${a})` : `rgba(247, 248, 246, ${a})`;
+        const s = size * pulse * (0.7 + 0.5 * this.depth[k]);
+        ctx.fillRect(this.px[k] - s / 2, this.py[k] - s / 2, s, s);
+      }
+      // a soft halo while it is still a single idea
+      if (few > 0.5) {
+        const h = ctx.createRadialGradient(cx, cy, 0, cx, cy, 70 * dpr * pulse);
+        h.addColorStop(0, `rgba(217, 178, 74, ${0.35 * (few - 0.5) * 2})`); h.addColorStop(1, 'rgba(217, 178, 74, 0)');
+        ctx.fillStyle = h; ctx.fillRect(cx - 80 * dpr, cy - 80 * dpr, 160 * dpr, 160 * dpr);
+      }
+
+      // ambient specks drifting up
+      ctx.fillStyle = 'rgba(247, 248, 246, .4)';
+      for (let j = 0; j < this.extra; j++) {
+        if (!reduced) { this.ay[j] -= 0.25 * dpr; if (this.ay[j] < -10) { this.ay[j] = c.height + 10; this.ax[j] = Math.random() * c.width; } }
+        ctx.beginPath(); ctx.arc(this.ax[j] + Math.sin(t * 0.5 + this.as[j]) * 12 * dpr, this.ay[j], 1.3 * dpr, 0, 6.283); ctx.fill();
+      }
       requestAnimationFrame((tt) => this.tick(tt));
     }
   }
   const contactCanvas = $('.contact__canvas');
-  const drift = contactCanvas ? new HeadField(contactCanvas, $('.contact'), $('.contact__mark')) : null;
+  const drift = contactCanvas ? new EvoField(contactCanvas, $('.contact'), $('.contact__mark')) : null;
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {

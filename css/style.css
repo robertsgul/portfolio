@@ -358,6 +358,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .contact__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* the box the particle wordmark is drawn into */
+.evo__label {
+  position: absolute; left: 0; bottom: 0; color: rgba(247, 248, 246, .7);
+  opacity: 0; transform: translateY(8px);
+}
+.evo__label.is-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .8s var(--ease-out); }
 .contact__mark { position: relative; flex: 1 0 auto; min-height: clamp(20rem, 36vw, 32rem); margin: clamp(3rem, 8vh, 6rem) 0 clamp(1.2rem, 3vh, 2rem); }
 .contact__inner {
   position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gutter);
