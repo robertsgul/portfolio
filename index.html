@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roberts Gulbis | IT student and engineer, Riga</title>
+  <meta name="description" content="Roberts Gulbis is a programming engineering student at EKA University in Riga with a background in mechatronics, electronics and field service.">
+  <meta property="og:title" content="Roberts Gulbis | IT student and engineer">
+  <meta property="og:description" content="I build software and automate the repetitive work around it.">
+  <meta property="og:image" content="assets/img/roberts-forest-sm.webp">
+  <meta name="theme-color" content="#1D2024">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/img/roberts-forest.webp" media="(min-width: 761px)">
+  <link rel="preload" as="image" href="assets/img/roberts-forest-sm.webp" media="(max-width: 760px)">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+
+  <div class="loader" aria-hidden="true">
+    <pre class="loader__code"><code></code><span class="loader__caret"></span></pre>
+  </div>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav" data-theme="light">
+    <a class="nav__mark" href="#top" aria-label="Roberts Gulbis, back to top">RG</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#path">Path</a>
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="nav__cta" href="#contact">Get in touch</a>
+  </header>
+
+  <main id="main">
+
+    <!-- HERO: sticky photo with two text frames swapped by scroll -->
+    <div class="hero-track" id="top">
+      <section class="hero" data-nav="light" aria-label="Introduction">
+        <div class="hero__media">
+          <picture>
+            <source media="(max-width: 760px)" srcset="assets/img/roberts-forest-sm.webp">
+            <img src="assets/img/roberts-forest.webp" alt="Roberts Gulbis standing among larch trees on an autumn day" width="1350" height="2400" fetchpriority="high">
+          </picture>
+        </div>
+        <div class="hero__shade"></div>
+
+        <div class="hero__frame hero__frame--a">
+          <p class="mono hero__kicker">IT student and engineer<br>Riga, Latvia</p>
+          <h1 class="hero__title" data-split>I build software and automate the repetitive work around it.</h1>
+          <div class="hero__cols mono">
+            <p>Programming engineering<br>EKA University</p>
+            <p>Mechatronic systems<br>Riga Technical College</p>
+          </div>
+        </div>
+
+        <div class="hero__frame hero__frame--b">
+          <p class="hero__title">Six years of work experience, from factory lines to client offices, now focused on software.</p>
+          <a class="mono bracket" href="#about">My story <span>[ + ]</span></a>
+        </div>
+
+        <p class="hero__hint mono" aria-hidden="true">Scroll</p>
+      </section>
+    </div>
+
+    <!-- PATH: particle field that morphs gear -> chip -> code -->
+    <div class="path-track" id="path">
+      <section class="path" data-nav="dark" aria-labelledby="path-title">
+        <canvas class="path__canvas" aria-hidden="true"></canvas>
+        <h2 class="path__intro" id="path-title">I learned engineering with my hands first. Now I'm learning to build it in code.</h2>
+
+        <ol class="path__steps">
+          <li class="path__step">
+            <p class="mono path__count">1 / 3</p>
+            <h3>Mechanics</h3>
+            <p>Pneumatic and electro-pneumatic circuits, milling and lathe programs, 3D models load-tested before anything was machined.</p>
+          </li>
+          <li class="path__step">
+            <p class="mono path__count">2 / 3</p>
+            <h3>Electronics</h3>
+            <p>Sensor assembly at Schneider Electric, motor circuits at Orkla, printers and cleaning robots on client sites.</p>
+          </li>
+          <li class="path__step">
+            <p class="mono path__count">3 / 3</p>
+            <h3>Software</h3>
+            <p>Programming engineering at EKA University: how languages manage memory and how an application lives from first commit to retirement.</p>
+          </li>
+        </ol>
+
+        <div class="path__rail mono" aria-hidden="true">
+          <span>Mechanics</span><span>Electronics</span><span>Software</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- WORK -->
+    <section class="work" id="work" data-nav="dark" aria-labelledby="work-title">
+      <div class="work__head">
+        <h2 id="work-title">Selected work</h2>
+        <p class="work__lede">Software I've written and machines I've built. Open a project for the details.</p>
+      </div>
+
+      <div class="work__grid">
+        <ul class="projects" role="list">
+          <li class="project" data-art="ecli">
+            <button class="project__head" aria-expanded="false" aria-controls="p0">
+              <span class="project__name">ECLI.ai legal research platform</span>
+              <span class="project__kind mono">Legal AI</span>
+              <span class="project__year mono">2026</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p0">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>ECLI.ai helps Latvian lawyers research court rulings, laws and their own case files with an AI assistant. I learned to work with large language models, and using them I was able to take part in building the product:</p>
+                <ul class="feats" role="list">
+                  <li><strong>Court recordings.</strong> Hearings are transcribed and open in a player above the transcript. Answers cite a recording by time, a click plays that moment, and speakers can be named on the transcript.</li>
+                  <li><strong>Search everything.</strong> One search window across answers, chats, cited rulings, documents, tables and recordings that lands on the exact passage, or the exact second of a recording. It ignores Latvian diacritics and understands article numbers like 253.¹.</li>
+                  <li><strong>Law and ruling cards.</strong> Timeline charts of how courts applied a law, and a note when a law's wording is newer than the events in a ruling.</li>
+                  <li><strong>In-app tutorials.</strong> Short videos that explain each screen, offered once and kept in the sidebar.</li>
+                  <li><strong>Debugging with AI agents.</strong> I ran agents to find and fix more than 20 reported bugs, and automated every repeatable part of my work, from code reviews to testing.</li>
+                  <li><strong>Research.</strong> Competitor research on legal AI tools across the Baltics, Europe and beyond.</li>
+                </ul>
+                <ul class="tags mono" role="list"><li>LLMs</li><li>AI agents</li><li>TypeScript</li><li>React</li><li>Full-text search</li><li>Speech-to-text</li></ul>
+              </div>
+            </div>
+          </li>
+
+          <li class="project" data-art="trading">
+            <button class="project__head" aria-expanded="false" aria-controls="p1">
+              <span class="project__name">Paper-trading desk</span>
+              <span class="project__kind mono">Python</span>
+              <span class="project__year mono">2026</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p1">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>A rule-based trading system that only ever trades paper money. Four strategy sleeves (ETF trend, S&amp;P 500 momentum, RSI(2) dip buying on SPY and QQQ, and a BTC/ETH trend) sit behind a news risk filter, hard limits in a config file and an emergency stop. Every order and trade lands in a journal, with daily and weekly reviews.</p>
+                <ul class="tags mono" role="list"><li>Python</li><li>Alpaca API</li><li>pytest</li><li>Risk limits</li></ul>
+              </div>
+            </div>
+          </li>
+
+          <li class="project" data-art="ebay">
+            <button class="project__head" aria-expanded="false" aria-controls="p2">
+              <span class="project__name">Browser search automation</span>
+              <span class="project__kind mono">C#</span>
+              <span class="project__year mono">School exam</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p2">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>Built as a practical exam at school: a Windows Forms app that drives Chrome through Selenium. Type a product name and it opens eBay, runs the search, and logs each query with its result URL. The session can be reset or closed from the app.</p>
+                <ul class="tags mono" role="list"><li>C#</li><li>.NET Windows Forms</li><li>Selenium WebDriver</li></ul>
+                <a class="bracket mono" href="https://github.com/robertsgul/RobertsGulbisPB-IT-NE2Examens" target="_blank" rel="noopener">View code <span>[ ↗ ]</span></a>
+              </div>
+            </div>
+          </li>
+
+          <li class="project" data-art="pica">
+            <button class="project__head" aria-expanded="false" aria-controls="p3">
+              <span class="project__name">R.C. Pica website</span>
+              <span class="project__kind mono">Web</span>
+              <span class="project__year mono">2026</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p3">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>A Latvian-language site for a pizza business: menu, opening hours, photos and a booking page for parties and festivals. Everything the owner might change lives in one config file, so they can update prices or phone numbers without touching the layout.</p>
+                <ul class="tags mono" role="list"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>GitHub Pages</li></ul>
+                <a class="bracket mono" href="https://github.com/robertsgul/testrepofromgithub" target="_blank" rel="noopener">View code <span>[ ↗ ]</span></a>
+              </div>
+            </div>
+          </li>
+
+          <li class="project" data-art="pneumatics">
+            <button class="project__head" aria-expanded="false" aria-controls="p4">
+              <span class="project__name">Electro-pneumatic workstation</span>
+              <span class="project__kind mono">Mechatronics</span>
+              <span class="project__year mono">College</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p4">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>A project on a pneumatic training station at Riga Technical College. I drew the pneumatic and electro-pneumatic circuits, then built and debugged them on the bench until the actuator sequence ran the way the diagram said it should.</p>
+                <ul class="tags mono" role="list"><li>Pneumatics</li><li>Electro-pneumatics</li><li>Circuit diagrams</li></ul>
+              </div>
+            </div>
+          </li>
+
+          <li class="project" data-art="cad">
+            <button class="project__head" aria-expanded="false" aria-controls="p5">
+              <span class="project__name">3D parts and stress testing</span>
+              <span class="project__kind mono">CAD</span>
+              <span class="project__year mono">College</span>
+              <span class="project__toggle" aria-hidden="true"></span>
+            </button>
+            <div class="project__body" id="p5">
+              <div class="project__inner">
+                <div class="project__art"></div>
+                <p>Modelled parts in 3D and ran load simulations to see where they would bend or fail before they were made. Alongside it, wrote and read the G-code for milling and lathe machining.</p>
+                <ul class="tags mono" role="list"><li>3D CAD</li><li>Stress simulation</li><li>CNC milling</li><li>Lathe G-code</li></ul>
+              </div>
+            </div>
+          </li>
+
+        </ul>
+
+        <aside class="preview" aria-hidden="true">
+          <div class="preview__card"></div>
+          <p class="preview__caption mono"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="exp" id="experience" data-nav="dark" aria-labelledby="exp-title">
+      <h2 id="exp-title">Where I've worked</h2>
+
+      <ol class="timeline" role="list">
+        <li>
+          <p class="mono timeline__date">Mar 2026 – May 2026</p>
+          <div><h3>Engineer</h3><p class="timeline__org">CRCTECH, Riga</p></div>
+          <p>Managed print services: visiting clients to fix printer faults, setting up monitors and servicing cleaning robots.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Jul 2024 – Mar 2026</p>
+          <div><h3>Client relations manager</h3><p class="timeline__org">AK Transgroup, Riga</p></div>
+          <p>Day-to-day contact with clients and keeping their requests moving.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Mar 2024 – Apr 2024</p>
+          <div><h3>Production line operator</h3><p class="timeline__org">Schneider Electric Latvija, Riga</p></div>
+          <p>Assembled microchips for sensors and put the finished product together.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Nov 2023 – Feb 2024</p>
+          <div><h3>Mechanical engineer</h3><p class="timeline__org">Orkla, Ādaži</p></div>
+          <p>Checked electrical circuits and used electric motors in my own practical project.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Jun 2023 – Jan 2024</p>
+          <div><h3>Cashier</h3><p class="timeline__org">Circle K, Riga</p></div>
+          <p>Front-of-house service and the till.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Jun 2021 – Aug 2021</p>
+          <div><h3>Factory worker</h3><p class="timeline__org">Young's Seafood, United Kingdom</p></div>
+          <p>Production tasks on the factory floor, working abroad.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Jul 2020 – Aug 2020</p>
+          <div><h3>Carpenter</h3><p class="timeline__org">GM Ozols, Riga</p></div>
+          <p>Made, polished and assembled wooden window frames.</p>
+        </li>
+      </ol>
+
+      <h2 class="exp__sub">Study</h2>
+      <ol class="timeline timeline--study" role="list">
+        <li>
+          <p class="mono timeline__date">Now</p>
+          <div><h3>Programming engineer</h3><p class="timeline__org">EKA University of Applied Sciences, Riga</p></div>
+          <p>Programming languages and memory use, computer hardware, application life cycles. EQF level 6.</p>
+        </li>
+        <li>
+          <p class="mono timeline__date">Completed</p>
+          <div><h3>Mechatronic systems technician</h3><p class="timeline__org">Riga Technical College</p></div>
+          <p>Pneumatics and electro-pneumatics, circuit drawing, milling and lathe programming, 3D design and stress testing. EQF level 5.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about" data-nav="dark" aria-labelledby="about-title">
+      <figure class="about__photo">
+        <img src="assets/img/roberts-portrait.webp" alt="Portrait of Roberts Gulbis in a white shirt" width="1500" height="1000" loading="lazy">
+      </figure>
+
+      <div class="about__text">
+        <h2 id="about-title" class="about__lead" data-scrub>I'm Roberts. I like problems you can put your hands on, and I'm learning to solve the ones you can't.</h2>
+        <p>I started in mechatronics at Riga Technical College, drawing pneumatic circuits, programming milling machines and testing 3D models before they were built. Work since then has taken me through carpentry, a seafood factory in the UK, sensor assembly at Schneider Electric and field service on printers and cleaning robots.</p>
+        <p>Now I'm studying programming engineering at EKA University in Riga and building real software with large language models and AI agents. I'm looking for IT work where I can keep learning fast, solve problems in code and automate the repetitive parts of the job.</p>
+
+        <dl class="kit">
+          <div><dt class="mono">Code</dt><dd>Python, C#, JavaScript, HTML and CSS, Git</dd></div>
+          <div><dt class="mono">Tools</dt><dd>Selenium, .NET Windows Forms, REST APIs, GitHub Pages</dd></div>
+          <div><dt class="mono">Engineering</dt><dd>Pneumatics, electro-pneumatics, circuit diagrams, CNC G-code, 3D CAD and stress simulation</dd></div>
+          <div><dt class="mono">Field</dt><dd>Managed print services, hardware setup, client support</dd></div>
+          <div><dt class="mono">Languages</dt><dd>Latvian, English</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact" data-nav="light" aria-labelledby="contact-title">
+      <div class="contact__glow" aria-hidden="true"></div>
+      <canvas class="contact__canvas" aria-hidden="true"></canvas>
+      <div class="contact__inner">
+        <h2 id="contact-title">Have a project in mind? Let's talk.</h2>
+        <div class="contact__side mono">
+          <p>Based in Riga<br>Open to IT roles and internships</p>
+          <div class="contact__links">
+            <a class="pill pill--solid" href="mailto:roberts.gulbis13@gmail.com">Email me</a>
+            <a class="pill" href="https://github.com/robertsgul" target="_blank" rel="noopener">GitHub</a>
+            <a class="pill" href="https://www.linkedin.com/in/roberts-gulbis-1348402b6/" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+      <div class="contact__mark" aria-hidden="true"></div>
+      <footer class="footer mono">
+        <p>© 2026 Roberts Gulbis</p>
+        <a href="#top">Back to top <span>[ ↑ ]</span></a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Project preview art, cloned into the preview card and into each open project -->
+  <template id="art-ecli">
+    <svg viewBox="0 0 400 500" role="img" aria-label="Search window with a court recording player">
+      <rect x="40" y="70" width="320" height="330" rx="6" class="frame"/>
+      <rect x="60" y="92" width="280" height="32" rx="4" class="line"/>
+      <circle cx="78" cy="108" r="6" class="line"/><path class="line" d="M82 112l5 5"/>
+      <text x="96" y="112" class="t">253.¹ pants</text>
+      <path class="draw" pathLength="1" d="M60 150H300M60 172H260M60 206H310M60 228H240"/>
+      <rect x="56" y="196" width="4" height="38" class="fill-accent"/>
+      <path class="line" d="M60 262H340"/>
+      <g class="wave"><path d="M64 330v-8M74 330v-22M84 330v-14M94 330v-30M104 330v-18M114 330v-36M124 330v-12M134 330v-26M144 330v-40M154 330v-20M164 330v-10M174 330v-28M184 330v-16M194 330v-34M204 330v-22M214 330v-12M224 330v-30M234 330v-18M244 330v-8M254 330v-24M264 330v-14M274 330v-32M284 330v-20M294 330v-10M304 330v-26M314 330v-16M324 330v-8M334 330v-18"/></g>
+      <path class="accent" d="M184 282V350"/>
+      <circle cx="184" cy="282" r="4" class="accent-fill"/>
+      <text x="60" y="372" class="t">00:40</text><text x="340" y="372" class="t dim" text-anchor="end">−10 s  +10 s</text>
+      <text x="40" y="440" class="t dim">rulings, laws, files, recordings</text>
+    </svg>
+  </template>
+
+  <template id="art-trading">
+    <svg viewBox="0 0 400 500" role="img" aria-label="Candlestick chart with a trend line">
+      <g class="grid"><path d="M40 120H360M40 200H360M40 280H360M40 360H360"/></g>
+      <g class="candles">
+        <path d="M62 300v40M92 270v50M122 290v36M152 240v60M182 250v48M212 210v62M242 220v44M272 180v66M302 190v46M332 150v60"/>
+        <rect x="56" y="308" width="12" height="22"/><rect x="86" y="280" width="12" height="30" class="up"/><rect x="116" y="296" width="12" height="20"/>
+        <rect x="146" y="250" width="12" height="40" class="up"/><rect x="176" y="258" width="12" height="28"/><rect x="206" y="222" width="12" height="38" class="up"/>
+        <rect x="236" y="228" width="12" height="26"/><rect x="266" y="190" width="12" height="44" class="up"/><rect x="296" y="198" width="12" height="28"/><rect x="326" y="160" width="12" height="40" class="up"/>
+      </g>
+      <path class="draw accent" pathLength="1" d="M48 330C110 310 130 300 170 280S250 236 290 214 340 170 356 160"/>
+      <text x="40" y="80" class="t">paper account</text><text x="360" y="80" class="t" text-anchor="end">risk ok</text>
+      <text x="40" y="430" class="t dim">trend 40  momentum 25  dips 20  crypto 15</text>
+    </svg>
+  </template>
+
+  <template id="art-ebay">
+    <svg viewBox="0 0 400 500" role="img" aria-label="App window with a search box and a log">
+      <rect x="40" y="90" width="320" height="300" rx="6" class="frame"/>
+      <path d="M40 120H360" class="line"/>
+      <circle cx="58" cy="105" r="4" class="dot"/><circle cx="72" cy="105" r="4" class="dot"/><circle cx="86" cy="105" r="4" class="dot"/>
+      <rect x="60" y="145" width="200" height="30" rx="3" class="line"/>
+      <text x="72" y="165" class="t">mechanical keyboard</text>
+      <rect x="270" y="145" width="70" height="30" rx="3" class="fill-accent"/>
+      <text x="305" y="165" class="t dark" text-anchor="middle">Search</text>
+      <path class="draw" pathLength="1" d="M60 210H340M60 240H300M60 270H320M60 300H260M60 330H310"/>
+      <path class="accent-fill" d="M300 175l0 26 7-6 5 11 5-2-5-11 9 0z"/>
+      <text x="40" y="430" class="t dim">selenium → chrome → ebay.com</text>
+    </svg>
+  </template>
+
+  <template id="art-pica">
+    <svg viewBox="0 0 400 500" role="img" aria-label="Website layout with a pizza illustration">
+      <rect x="40" y="80" width="320" height="320" rx="6" class="frame"/>
+      <path d="M40 106H360" class="line"/>
+      <circle cx="140" cy="230" r="78" class="line"/>
+      <circle cx="140" cy="230" r="66" class="draw" pathLength="1"/>
+      <path class="line" d="M140 152V308M62 230H218M85 175L195 285M195 175L85 285"/>
+      <g class="accent-fill"><circle cx="120" cy="200" r="6"/><circle cx="165" cy="215" r="6"/><circle cx="130" cy="255" r="6"/><circle cx="172" cy="262" r="5"/><circle cx="105" cy="236" r="5"/></g>
+      <path class="draw" pathLength="1" d="M248 170H330M248 196H316M248 222H326M248 248H300"/>
+      <rect x="248" y="296" width="82" height="28" rx="14" class="fill-accent"/>
+      <text x="289" y="315" class="t dark" text-anchor="middle">Rezervēt</text>
+      <text x="40" y="440" class="t dim">site.js holds every editable field</text>
+    </svg>
+  </template>
+
+  <template id="art-pneumatics">
+    <svg viewBox="0 0 400 500" role="img" aria-label="Pneumatic cylinder and valve circuit diagram">
+      <rect x="90" y="100" width="180" height="56" class="line"/>
+      <path class="line" d="M150 100V156"/>
+      <path class="accent" d="M150 128H320"/>
+      <rect x="120" y="250" width="70" height="56" class="line"/><rect x="190" y="250" width="70" height="56" class="line"/>
+      <path class="line" d="M135 306L175 250M245 306V250M240 258l5-8 5 8M215 306V250"/>
+      <path class="draw" pathLength="1" d="M110 156V210H155V250M250 156V230H225V250"/>
+      <path class="line" d="M155 306V360M225 306V340"/>
+      <circle cx="155" cy="380" r="18" class="line"/><path class="line" d="M146 387l9-16 9 16z"/>
+      <path class="line" d="M215 340h20l-10 14z"/>
+      <rect x="90" y="262" width="30" height="32" class="line"/><path class="line" d="M98 262l14 32"/>
+      <text x="40" y="440" class="t dim">5/2 valve, double-acting cylinder</text>
+    </svg>
+  </template>
+
+  <template id="art-cad">
+    <svg viewBox="0 0 400 500" role="img" aria-label="Wireframe bracket with a stress gradient">
+      <defs>
+        <linearGradient id="stress" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#6F8093" stop-opacity=".35"/>
+          <stop offset=".6" stop-color="#C9A13B" stop-opacity=".5"/>
+          <stop offset="1" stop-color="#E06C3C" stop-opacity=".75"/>
+        </linearGradient>
+      </defs>
+      <path class="stress" d="M120 340L120 200L180 165L180 305L300 235L300 295L180 365Z"/>
+      <path class="draw" pathLength="1" d="M120 340L120 200L180 165L180 305L300 235L300 295L180 365ZM120 200L160 223M180 165L220 188L220 328M300 235L340 258L340 318L220 388L180 365M340 318L300 295M220 388V328"/>
+      <path class="accent" d="M318 150V215M310 203l8 14 8-14"/>
+      <text x="318" y="140" class="t" text-anchor="middle">F</text>
+      <text x="40" y="440" class="t dim">von Mises, max at the inner bend</text>
+    </svg>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
