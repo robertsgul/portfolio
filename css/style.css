@@ -203,13 +203,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   opacity: var(--intro-o, 1);
   pointer-events: none;
 }
-.path__steps { position: absolute; left: var(--gutter); bottom: clamp(2rem, 7vh, 4.5rem); width: min(26rem, 80vw); }
+/* the step text sits beside the particle shape, at eye level; the shape starts at about 42% of the width */
+.path__steps { position: absolute; left: var(--gutter); top: 0; bottom: 0; width: min(26rem, 40vw - var(--gutter)); }
 .path__step {
-  position: absolute; left: 0; bottom: 0; width: 100%;
-  opacity: 0; transform: translateY(16px);
+  position: absolute; left: 0; top: 50%; width: 100%;
+  opacity: 0; transform: translateY(calc(-50% + 16px));
   transition: opacity .6s ease, transform .8s var(--ease-out);
 }
-.path__step.is-active { opacity: 1; transform: none; }
+.path__step.is-active { opacity: 1; transform: translateY(-50%); }
 .path__step h3 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; margin: .5rem 0 .7rem; }
 .path__step p:last-child { color: var(--ink-soft); max-width: 40ch; }
 .path__count { color: var(--ink-soft); }
@@ -276,7 +277,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0; }
 .tags li { border: 1px solid var(--rule); border-radius: 99px; padding: .3rem .7rem; color: var(--ink-soft); }
 .project__note { color: var(--ink-soft); }
-.project .bracket { display: inline-flex; }
 
 .preview { position: sticky; top: 6.5rem; }
 .preview__card {
@@ -371,6 +371,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .contact h2 { font-size: clamp(2.4rem, 5vw, 4.8rem); max-width: 15ch; }
 .contact__side { display: grid; gap: 2rem; justify-items: start; padding-top: .8rem; }
+.contact__mail { margin-top: -.9rem; text-transform: none; font-size: 1rem; letter-spacing: 0; text-decoration: underline; text-decoration-color: rgba(247, 248, 246, .35); text-underline-offset: .35em; transition: text-decoration-color .3s ease; }
+.contact__mail:hover { text-decoration-color: currentColor; }
 .contact__links { display: flex; flex-wrap: wrap; gap: .7rem; }
 .pill {
   display: inline-flex; align-items: center; border: 1px solid currentColor; border-radius: 99px;
@@ -386,6 +388,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .footer a { display: inline-flex; gap: .6em; }
 
 /* ------------------------------------------------------------------ responsive */
+/* wide screens have room for the step list at eye level too, right of the shape */
+@media (min-width: 1280px) {
+  .path__rail { bottom: 50%; transform: translateY(50%); }
+}
 @media (max-width: 960px) {
   .work__head, .work__grid, .contact__inner { grid-template-columns: 1fr; }
   .preview { display: none; }
@@ -413,6 +419,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .hero__hint { display: none; }
   .path__intro { top: 20%; transform: translateY(var(--intro-y, 0px)); }
   .path__rail { display: none; }
+  /* no room beside the shape on a phone, so the text stays under it */
+  .path__steps { top: auto; bottom: clamp(2rem, 7vh, 4.5rem); width: min(26rem, 80vw); }
+  .path__step { top: auto; bottom: 0; transform: translateY(16px); }
+  .path__step.is-active { transform: none; }
   .project__head { grid-template-columns: minmax(0, 1fr) auto 1.2rem; }
   .project__kind { display: none; }
   .kit > div { grid-template-columns: 1fr; gap: .25rem; }
